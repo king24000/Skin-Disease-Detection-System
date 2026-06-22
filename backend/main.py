@@ -50,7 +50,7 @@ print("Model loaded successfully. Class names:", model.names)
 
 
 @app.post("/api/predict")
-async def predict_lesion(file: UploadFile = File(...)):
+async def predict_lesion(file: UploadFile = File(...), conf: float = 0.20):
     """
     Accepts a skin image, runs YOLOv8 detection, draws bounding boxes,
     saves the annotated image, and returns the findings.
@@ -80,7 +80,7 @@ async def predict_lesion(file: UploadFile = File(...)):
 
     # Run inference
     try:
-        results = model(orig_path, conf=0.45)
+        results = model(orig_path, conf=conf)
         result = results[0]
         
         # Save annotated image

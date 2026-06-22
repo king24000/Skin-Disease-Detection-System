@@ -3,6 +3,7 @@ import React, { useState, useRef } from 'react';
 export default function UploadZone({ onPredictionStart, onPredictionSuccess, onPredictionError, backendUrl }) {
   const [dragActive, setDragActive] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [threshold, setThreshold] = useState(20); // Default to 20%
   const fileInputRef = useRef(null);
 
   const handleDrag = (e) => {
@@ -29,7 +30,7 @@ export default function UploadZone({ onPredictionStart, onPredictionSuccess, onP
     formData.append("file", file);
 
     try {
-      const response = await fetch(`${backendUrl}/api/predict`, {
+      const response = await fetch(`${backendUrl}/api/predict?conf=${threshold / 100}`, {
         method: "POST",
         body: formData,
       });
@@ -117,6 +118,43 @@ export default function UploadZone({ onPredictionStart, onPredictionSuccess, onP
           <button type="button" className="btn btn-secondary" onClick={(e) => { e.stopPropagation(); onButtonClick(); }}>
             Browse Local Files
           </button>
+        </div>
+      )}
+
+      {/* Detection Confidence threshold slider */}
+      {!loading && (
+        <div style={{
+          marginTop: '0.75rem',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.5rem',
+          background: 'rgba(255,255,255,0.02)',
+          padding: '0.75rem',
+          borderRadius: '10px',
+          border: '1px solid var(--border-color)'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            <span style={{ fontWeight: '600' }}>Inference Threshold</span>
+            <span style={{ fontWeight: '700', color: 'var(--color-primary)' }}>{threshold}% confidence</span>
+          </div>
+          <input 
+            type="range" 
+            min="10" 
+            max="80" 
+            value={threshold} 
+            onChange={(e) => setThreshold(Number(e.target.value))}
+            style={{
+              width: '100%',
+              accentColor: 'var(--color-primary)',
+              cursor: 'pointer',
+              height: '6px',
+              borderRadius: '999px',
+              backgroundColor: 'rgba(255,255,255,0.1)'
+            }}
+          />
+          <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+            Lower threshold (e.g. 15%-25%) shows more detections/subtle lesions; higher threshold (e.g. 40%+) filters out low-confidence boxes.
+          </span>
         </div>
       )}
     </div>
